@@ -1,0 +1,31 @@
+package dao;
+
+import java.util.List;
+
+import entity.Admin;
+
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.TypedQuery;
+import utility.JPAUtility;
+
+public class AdminDAO {
+   public static Admin authenticate(Admin admin) {
+	   EntityManagerFactory factory = JPAUtility.getFactory();
+	   try (EntityManager manager = factory.createEntityManager();){
+		  TypedQuery<Admin> query =  manager.createQuery("from Admin where email=:email and password =:password",Admin.class);
+	      query.setParameter("email", admin.getEmail());
+	      query.setParameter("password", admin.getPassword());
+	      List<Admin> list =  query.getResultList();
+	      if(list.size() == 0)
+	    	  return null;
+	      admin = list.get(0);
+	      return admin;
+	   }
+	   catch(Exception e) {
+		   e.printStackTrace();
+	       throw new RuntimeException(e.getMessage());
+	   }
+   }
+} 
